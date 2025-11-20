@@ -11,51 +11,40 @@ import {
   ScrollView,
   StatusBar,
   KeyboardAvoidingView,
-  Platform
+  Platform,
+  Dimensions
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { loginUser } from '../utils/db';
 
-const ProfilePic = require('../assets/Pic.jpeg');
+const { width } = Dimensions.get('window');
+
+// YOUR PICTURE
+const YourProfilePic = require('../assets/Pic7.jpg');
 
 export default function LoginScreen({ navigation, setIsLoggedIn, setCurrentUser }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
 
-  const demoUsers = [
-    {
-      id: 1,
-      name: "Jonathan",
-      username: "jonathan",
-      email: "jonathan@example.com",
-      avatar: ProfilePic,
-      password: "password123"
-    },
-    {
-      id: 2,
-      name: "Smith",
-      username: "smith", 
-      email: "smith@example.com",
-      avatar: require('../assets/Pic1.jpeg'),
-      password: "password123"
-    },
-    {
-      id: 3,
-      name: "Ryan",
-      username: "ryan",
-      email: "ryan@example.com",
-      avatar: require('../assets/Pic2.jpeg'),
-      password: "password123"
+  const handleRegularLogin = async () => {
+    if (!email || !password) {
+      Alert.alert('Oops!', 'Please fill in all fields');
+      return;
     }
-  ];
 
-  const handleDemoLogin = async (user) => {
     setIsLoading(true);
+    
     try {
-      const { loginUser } = await import('../utils/db');
-      const loggedInUser = await loginUser(user.email, user.password);
-      setCurrentUser(loggedInUser);
+      const user = await loginUser(email, password);
+      
+      const userWithAvatar = {
+        ...user,
+        avatar: user.avatar ? { uri: user.avatar } : null
+      };
+      
+      setCurrentUser(userWithAvatar);
       setIsLoggedIn(true);
     } catch (error) {
       Alert.alert('Login Failed', error.message);
@@ -64,132 +53,117 @@ export default function LoginScreen({ navigation, setIsLoggedIn, setCurrentUser 
     }
   };
 
-  // In the handleRegularLogin and handleDemoLogin functions, make sure to load the avatar:
-const handleRegularLogin = async () => {
-  if (!email || !password) {
-    Alert.alert('Oops!', 'Please fill in all fields');
-    return;
-  }
-
-  setIsLoading(true);
-  
-  try {
-    const { loginUser } = await import('../utils/db');
-    const user = await loginUser(email, password);
-    
-    // Load user avatar if exists
-    const userWithAvatar = {
-      ...user,
-      avatar: user.avatar ? { uri: user.avatar } : null
-    };
-    
-    setCurrentUser(userWithAvatar);
-    setIsLoggedIn(true);
-  } catch (error) {
-    Alert.alert('Login Failed', error.message);
-  } finally {
-    setIsLoading(false);
-  }
-};
-
   return (
     <KeyboardAvoidingView 
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <StatusBar barStyle="light-content" />
+      
       <LinearGradient
-        colors={['#667eea', '#764ba2']}
-        style={styles.gradientBackground}
+        colors={['#0f0f23', '#1a1a2e', '#16213e']}
+        style={styles.background}
       >
         
-        {/* Header Section */}
-        <View style={styles.header}>
-          <Image source={ProfilePic} style={styles.profileImage} />
-          <Text style={styles.welcomeTitle}>Welcome Back</Text>
-          
-        </View>
+        <View style={styles.circle1} />
+        <View style={styles.circle2} />
+        <View style={styles.circle3} />
 
-        {/* Login Form Section */}
-        <View style={styles.formContainer}>
-          <View style={styles.formCard}>
-            <Text style={styles.formTitle}>Login</Text>
+        <ScrollView 
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Header Section - ONLY YOUR PICTURE, NO TEXT */}
+          <View style={styles.header}>
+            <View style={styles.profileImageContainer}>
+              <Image 
+                source={YourProfilePic} 
+                style={styles.profileImage}
+                defaultSource={require('../assets/Pic.jpeg')}
+              />
+            </View>
             
-            {/* Email Input */}
-            <View style={styles.inputGroup}>
-              <Ionicons name="mail-outline" size={20} color="#666" style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Email or Username"
-                placeholderTextColor="#999"
-                value={email}
-                onChangeText={setEmail}
-                autoCapitalize="none"
-                returnKeyType="next"
-              />
-            </View>
+            {/* REMOVED SOCIAL APP TEXT - ONLY KEEP TAGLINE */}
+            <Text style={styles.appTagline}>Connect · Share · Enjoy</Text>
+          </View>
 
-            {/* Password Input */}
-            <View style={styles.inputGroup}>
-              <Ionicons name="lock-closed-outline" size={20} color="#666" style={styles.inputIcon} />
-              <TextInput
-                style={styles.input}
-                placeholder="Password"
-                placeholderTextColor="#999"
-                value={password}
-                onChangeText={setPassword}
-                secureTextEntry
-                returnKeyType="done"
-                onSubmitEditing={handleRegularLogin}
-              />
-            </View>
-
-            {/* Login Button */}
-            <TouchableOpacity 
-              style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
-              onPress={handleRegularLogin}
-              disabled={isLoading}
-            >
-              <LinearGradient
-                colors={['#667eea', '#764ba2']}
-                style={styles.buttonGradient}
-              >
-                {isLoading ? (
-                  <Ionicons name="refresh" size={20} color="#fff" />
-                ) : (
-                  <Text style={styles.loginButtonText}>Sign In</Text>
-                )}
-              </LinearGradient>
-            </TouchableOpacity>
-
-            {/* Demo Users Section */}
-            <View style={styles.demoSection}>
-
+          {/* Login Form Section */}
+          <View style={styles.formContainer}>
+            <View style={styles.formCard}>
+              <Text style={styles.welcomeTitle}>Welcome Back</Text>
+              <Text style={styles.welcomeSubtitle}>Sign in to continue</Text>
               
-              <View style={styles.demoUsersGrid}>
-                {demoUsers.map((user) => (
-                  <TouchableOpacity 
-                    key={user.id}
-                    style={styles.demoUserCard}
-                    onPress={() => handleDemoLogin(user)}
-                    disabled={isLoading}
-                  >
-                    <Image source={user.avatar} style={styles.demoUserAvatar} />
-                    <Text style={styles.demoUserName}>{user.username}</Text>
-                  </TouchableOpacity>
-                ))}
+              {/* Username Input */}
+              <View style={styles.inputContainer}>
+                <LinearGradient
+                  colors={['#1a1a2e', '#16213e']}
+                  style={styles.inputWrapper}
+                >
+                  <Ionicons name="person-outline" size={20} color="#667eea" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="USERNAME"
+                    placeholderTextColor="#888"
+                    value={email}
+                    onChangeText={setEmail}
+                    autoCapitalize="none"
+                    returnKeyType="next"
+                  />
+                </LinearGradient>
+              </View>
+
+              {/* Password Input */}
+              <View style={styles.inputContainer}>
+                <LinearGradient
+                  colors={['#1a1a2e', '#16213e']}
+                  style={styles.inputWrapper}
+                >
+                  <Ionicons name="lock-closed" size={20} color="#667eea" style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="PASSWORD"
+                    placeholderTextColor="#888"
+                    value={password}
+                    onChangeText={setPassword}
+                    secureTextEntry
+                    returnKeyType="done"
+                    onSubmitEditing={handleRegularLogin}
+                  />
+                </LinearGradient>
+              </View>
+
+              {/* Login Button */}
+              <TouchableOpacity 
+                style={[styles.loginButton, isLoading && styles.loginButtonDisabled]}
+                onPress={handleRegularLogin}
+                disabled={isLoading}
+              >
+                <LinearGradient
+                  colors={['#667eea', '#764ba2']}
+                  style={styles.loginButtonGradient}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                >
+                  {isLoading ? (
+                    <Ionicons name="refresh" size={20} color="#fff" />
+                  ) : (
+                    <Text style={styles.loginButtonText}>Sign In</Text>
+                  )}
+                </LinearGradient>
+              </TouchableOpacity>
+
+              {/* REMOVED DEMO USERS SECTION COMPLETELY */}
+
+              {/* Register Link */}
+              <View style={styles.registerContainer}>
+                <Text style={styles.registerText}>Don't have an account?</Text>
+                <TouchableOpacity onPress={() => navigation.navigate('Register')}>
+                  <Text style={styles.registerLink}>Create Account</Text>
+                </TouchableOpacity>
               </View>
             </View>
-
-            {/* Register Link */}
-            <View style={styles.registerContainer}>
-              <Text style={styles.registerText}>Don't have an account? </Text>
-              <TouchableOpacity onPress={() => navigation.navigate('Register')}>
-                <Text style={styles.registerLink}>Sign Up</Text>
-              </TouchableOpacity>
-            </View>
           </View>
-        </View>
+        </ScrollView>
       </LinearGradient>
     </KeyboardAvoidingView>
   );
@@ -199,64 +173,107 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  gradientBackground: {
+  background: {
     flex: 1,
   },
-  header: {
-    alignItems: 'center',
-    paddingTop: Platform.OS === 'ios' ? 80 : 60,
-    paddingBottom: 40,
+  circle1: {
+    position: 'absolute',
+    top: '10%',
+    left: '10%',
+    width: 200,
+    height: 200,
+    borderRadius: 100,
+    backgroundColor: 'rgba(102, 126, 234, 0.1)',
   },
-  profileImage: {
+  circle2: {
+    position: 'absolute',
+    bottom: '20%',
+    right: '10%',
+    width: 150,
+    height: 150,
+    borderRadius: 75,
+    backgroundColor: 'rgba(118, 75, 162, 0.1)',
+  },
+  circle3: {
+    position: 'absolute',
+    top: '40%',
+    right: '20%',
     width: 100,
     height: 100,
     borderRadius: 50,
-    borderWidth: 3,
-    borderColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: 'rgba(255, 107, 107, 0.1)',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+  },
+  header: {
+    alignItems: 'center',
+    paddingTop: Platform.OS === 'ios' ? 60 : 40,
+    paddingBottom: 30,
+  },
+  profileImageContainer: {
     marginBottom: 20,
+    alignItems: 'center',
+  },
+  profileImage: {
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    borderWidth: 4,
+    borderColor: '#667eea',
+    shadowColor: '#667eea',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
+  },
+  appTagline: {
+    fontSize: 18,
+    color: 'rgba(255,255,255,0.8)',
+    textAlign: 'center',
+    fontWeight: '500',
+    letterSpacing: 1,
+  },
+  formContainer: {
+    paddingHorizontal: 25,
+    paddingBottom: Platform.OS === 'ios' ? 40 : 20,
+  },
+  formCard: {
+    backgroundColor: 'rgba(26, 26, 46, 0.9)',
+    borderRadius: 25,
+    padding: 30,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 20 },
+    shadowOpacity: 0.3,
+    shadowRadius: 30,
+    elevation: 15,
+    borderWidth: 1,
+    borderColor: 'rgba(102, 126, 234, 0.2)',
   },
   welcomeTitle: {
-    fontSize: 32,
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#fff',
+    textAlign: 'center',
     marginBottom: 8,
   },
   welcomeSubtitle: {
     fontSize: 16,
-    color: 'rgba(255,255,255,0.8)',
-  },
-  formContainer: {
-    flex: 1,
-    paddingHorizontal: 25,
-    justifyContent: 'center',
-  },
-  formCard: {
-    backgroundColor: '#fff',
-    borderRadius: 25,
-    padding: 30,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.1,
-    shadowRadius: 20,
-    elevation: 10,
-    marginBottom: Platform.OS === 'ios' ? 20 : 10,
-  },
-  formTitle: {
-    fontSize: 28,
-    fontWeight: 'bold',
-    color: '#333',
+    color: 'rgba(255,255,255,0.7)',
     textAlign: 'center',
     marginBottom: 30,
   },
-  inputGroup: {
+  inputContainer: {
+    marginBottom: 20,
+  },
+  inputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#f8f9fa',
-    borderRadius: 15,
-    marginBottom: 20,
+    borderRadius: 12,
     paddingHorizontal: 15,
     borderWidth: 1,
-    borderColor: '#e9ecef',
+    borderColor: 'rgba(102, 126, 234, 0.3)',
   },
   inputIcon: {
     marginRight: 10,
@@ -265,18 +282,24 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 15,
     fontSize: 16,
-    color: '#333',
+    color: '#fff',
+    fontWeight: '500',
   },
   loginButton: {
-    borderRadius: 15,
+    borderRadius: 12,
     overflow: 'hidden',
     marginTop: 10,
     marginBottom: 25,
+    shadowColor: '#667eea',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
   },
   loginButtonDisabled: {
     opacity: 0.7,
   },
-  buttonGradient: {
+  loginButtonGradient: {
     paddingVertical: 16,
     alignItems: 'center',
   },
@@ -285,50 +308,14 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
-  demoSection: {
-    marginBottom: 25,
-  },
-  demoTitle: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#666',
-    textAlign: 'center',
-    marginBottom: 5,
-  },
-  demoSubtitle: {
-    fontSize: 12,
-    color: '#999',
-    textAlign: 'center',
-    marginBottom: 15,
-  },
-  demoUsersGrid: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-  },
-  demoUserCard: {
-    alignItems: 'center',
-    padding: 10,
-  },
-  demoUserAvatar: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
-    marginBottom: 8,
-    borderWidth: 2,
-    borderColor: '#667eea',
-  },
-  demoUserName: {
-    fontSize: 12,
-    fontWeight: '500',
-    color: '#333',
-  },
   registerContainer: {
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
+    gap: 5,
   },
   registerText: {
-    color: '#666',
+    color: 'rgba(255,255,255,0.7)',
     fontSize: 16,
   },
   registerLink: {

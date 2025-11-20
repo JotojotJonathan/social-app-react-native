@@ -1,3 +1,4 @@
+// navigation/TabNavigator.js
 import React from "react";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
 import MessengerScreen from "../screens/MessengerScreen";
@@ -12,19 +13,28 @@ export default function TabNavigator({ currentUser, setIsLoggedIn }) {
     <Tab.Navigator
       screenOptions={({ route }) => ({
         headerShown: false,
-        tabBarIcon: ({ color, size }) => {
+        tabBarIcon: ({ color, size, focused }) => {
           let iconName;
+          
           if (route.name === "NewsFeed") {
-            iconName = "home";
+            iconName = focused ? "home" : "home-outline";
           } else if (route.name === "Messenger") {
-            iconName = "chatbubbles";
+            iconName = focused ? "chatbubbles" : "chatbubbles-outline";
           } else if (route.name === "Profile") {
-            iconName = "person";
+            iconName = focused ? "person" : "person-outline";
           }
           return <Ionicons name={iconName} size={size} color={color} />;
         },
         tabBarActiveTintColor: "#007AFF",
         tabBarInactiveTintColor: "gray",
+        tabBarStyle: {
+          backgroundColor: '#fff',
+          borderTopWidth: 1,
+          borderTopColor: '#f0f0f0',
+          height: 60,
+          paddingBottom: 8,
+          paddingTop: 8,
+        },
       })}
     >
       <Tab.Screen name="NewsFeed">
@@ -38,7 +48,7 @@ export default function TabNavigator({ currentUser, setIsLoggedIn }) {
           <ProfileScreen 
             {...props} 
             currentUser={currentUser} 
-            setIsLoggedIn={setIsLoggedIn} 
+            setIsLoggedIn={setIsLoggedIn}
           />
         )}
       </Tab.Screen>

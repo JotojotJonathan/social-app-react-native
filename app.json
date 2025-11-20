@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Jonathan22",
-    "slug": "Jonathan22",
+    "name": "Jotojot_J",
+    "slug": "jonathan22-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -16,14 +16,15 @@
       "**/*"
     ],
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "ph.cebu.jonathan.socialapp2024"
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/adaptive-icon.png",
+        "foregroundImage": "./assets/icon.png",
         "backgroundColor": "#ffffff"
       },
-      "package": "com.yourname.jonathan22",
+      "package": "ph.cebu.jonathan.socialapp2024v2",
       "permissions": [
         "CAMERA",
         "READ_EXTERNAL_STORAGE",
@@ -50,7 +51,7 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "your-project-id-here"
+        "projectId": "199cb0fe-108b-43de-9058-3c63e2fd0bdd"
       }
     }
   }

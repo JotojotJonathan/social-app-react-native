@@ -20,11 +20,11 @@ export default function ChatScreen({ user, goBack, isDark, currentUser }) {
   const [input, setInput] = useState("");
 
   const theme = {
-    background: isDark ? "#0D0D0D" : "#F9FAFB",
+    background: "#0f0f23",
     bubbleMine: "#007AFF",
-    bubbleTheirs: isDark ? "#1E1E1E" : "#E9ECEF",
-    text: isDark ? "#E5E5E5" : "#1C1C1E",
-    placeholder: isDark ? "#aaa" : "#999",
+    bubbleTheirs: "#1a1a2e",
+    text: "#E5E5E5",
+    placeholder: "#aaa",
   };
 
   // Load messages when component mounts
@@ -77,7 +77,7 @@ export default function ChatScreen({ user, goBack, isDark, currentUser }) {
       behavior={Platform.OS === "ios" ? "padding" : "height"}
     >
       {/* Header */}
-      <View style={styles.header}>
+      <View style={[styles.header, { backgroundColor: '#1a1a2e' }]}>
         <TouchableOpacity onPress={goBack}>
           <Ionicons name="chevron-back" size={28} color={theme.text} />
         </TouchableOpacity>
@@ -160,7 +160,7 @@ export default function ChatScreen({ user, goBack, isDark, currentUser }) {
       <View
         style={[
           styles.inputContainer,
-          { backgroundColor: theme.bubbleTheirs },
+          { backgroundColor: '#1a1a2e' },
         ]}
       >
         <Ionicons name="happy-outline" size={24} color={theme.placeholder} />
@@ -171,7 +171,7 @@ export default function ChatScreen({ user, goBack, isDark, currentUser }) {
           value={input}
           onChangeText={setInput}
           onSubmitEditing={sendMessage}
-            />
+        />
         <Ionicons
           name="attach-outline"
           size={22}
@@ -194,7 +194,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 10,
     borderBottomWidth: 0.5,
-    borderBottomColor: "#ccc",
+    borderBottomColor: "#2d2d4d",
   },
   headerAvatar: {
     width: 38,
@@ -219,6 +219,8 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     maxWidth: "75%",
     marginHorizontal: 6,
+    borderWidth: 1,
+    borderColor: '#2d2d4d',
   },
   messageText: { fontSize: 16 },
   timeText: { 
@@ -232,7 +234,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     padding: 12,
     borderTopWidth: 0.5,
-    borderTopColor: "#ccc",
+    borderTopColor: "#2d2d4d",
   },
   input: { 
     flex: 1, 
@@ -261,4 +263,3 @@ const styles = StyleSheet.create({
     fontStyle: 'italic',
   },
 });
-    

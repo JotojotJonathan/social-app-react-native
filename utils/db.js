@@ -1,4 +1,4 @@
-// utils/db.js
+// utils/db.js - COMPLETE FIXED VERSION
 import * as SQLite from 'expo-sqlite';
 
 // Open database
@@ -46,9 +46,18 @@ const addDemoUsers = async () => {
 
     for (const user of demoUsers) {
       try {
-        await registerUser(user.email, user.username, user.password, user.avatar);
+        // Check if user already exists before inserting
+        const existingUser = await db.getAllSync(
+          'SELECT * FROM users WHERE email = ? OR username = ?',
+          [user.email, user.username]
+        );
+        
+        if (existingUser.length === 0) {
+          await registerUser(user.email, user.username, user.password, user.avatar);
+        }
       } catch (error) {
         // User already exists, skip
+        console.log('Demo user already exists:', user.username);
       }
     }
   } catch (error) {
@@ -56,7 +65,6 @@ const addDemoUsers = async () => {
   }
 };
 
-// utils/db.js - Update the registerUser function
 export const registerUser = async (email, username, password, avatar = null) => {
   try {
     // Check if user already exists
@@ -69,17 +77,17 @@ export const registerUser = async (email, username, password, avatar = null) => 
       throw new Error('Email or username already exists');
     }
 
-    // New users have no avatar by default
+    // FIXED: Always set avatar to null for new registered users
     const result = db.runSync(
       'INSERT INTO users (email, username, password, avatar) VALUES (?, ?, ?, ?)',
-      [email, username, password, null] // Set avatar to null for new users
+      [email, username, password, null]
     );
     
     return {
       id: result.lastInsertRowId,
       email,
       username,
-      avatar: null // Return null for new users
+      avatar: null // Return null avatar for new users
     };
   } catch (error) {
     throw error;
@@ -99,7 +107,7 @@ export const loginUser = async (emailOrUsername, password) => {
         id: user.id,
         email: user.email,
         username: user.username,
-        avatar: user.avatar
+        avatar: user.avatar // This will be null for new users
       };
     } else {
       throw new Error('Invalid email/username or password');
@@ -120,15 +128,26 @@ export const getAllUsers = async () => {
   }
 };
 
+// FIXED: Update User Profile Function
 export const updateUserProfile = async (userId, avatar) => {
   try {
+    console.log('Updating profile picture for user:', userId, 'Avatar:', avatar);
+    
     const result = db.runSync(
       'UPDATE users SET avatar = ? WHERE id = ?',
       [avatar, userId]
     );
-    return result;
+    
+    console.log('Update result:', result);
+    
+    if (result.changes > 0) {
+      return { success: true, message: 'Profile updated successfully' };
+    } else {
+      throw new Error('User not found or no changes made');
+    }
   } catch (error) {
-    throw error;
+    console.log('Database update error:', error);
+    throw new Error('Failed to update profile picture: ' + error.message);
   }
 };
 
@@ -144,7 +163,6 @@ export const getUserById = async (userId) => {
   }
 };
 
-// Save message to database
 export const saveMessage = async (senderId, receiverId, messageText) => {
   try {
     const result = db.runSync(
@@ -157,7 +175,6 @@ export const saveMessage = async (senderId, receiverId, messageText) => {
   }
 };
 
-// Get messages between two users
 export const getMessages = async (userId1, userId2) => {
   try {
     const result = db.getAllSync(
@@ -175,7 +192,6 @@ export const getMessages = async (userId1, userId2) => {
   }
 };
 
-// Get recent conversations for a user
 export const getConversations = async (userId) => {
   try {
     const result = db.getAllSync(
@@ -199,6 +215,139 @@ export const getConversations = async (userId) => {
       [userId, userId, userId]
     );
     return result;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// NEW: Function to check if user has profile picture
+export const hasProfilePicture = async (userId) => {
+  try {
+    const result = db.getAllSync(
+      'SELECT avatar FROM users WHERE id = ?',
+      [userId]
+    );
+    
+    if (result.length > 0) {
+      const user = result[0];
+      return user.avatar !== null && user.avatar !== '';
+    }
+    return false;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// NEW: Function to delete profile picture
+export const deleteProfilePicture = async (userId) => {
+  try {
+    const result = db.runSync(
+      'UPDATE users SET avatar = NULL WHERE id = ?',
+      [userId]
+    );
+    
+    if (result.changes > 0) {
+      return { success: true, message: 'Profile picture removed successfully' };
+    } else {
+      throw new Error('User not found or no changes made');
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
+// NEW: Function to get user profile data
+export const getUserProfile = async (userId) => {
+  try {
+    const result = db.getAllSync(
+      'SELECT id, username, email, avatar, created_at FROM users WHERE id = ?',
+      [userId]
+    );
+    return result.length > 0 ? result[0] : null;
+  } catch (error) {
+    throw error;
+  }
+};
+
+// NEW: Function to update username
+export const updateUsername = async (userId, newUsername) => {
+  try {
+    // Check if username already exists
+    const existingUser = await db.getAllSync(
+      'SELECT * FROM users WHERE username = ? AND id != ?',
+      [newUsername, userId]
+    );
+
+    if (existingUser.length > 0) {
+      throw new Error('Username already exists');
+    }
+
+    const result = db.runSync(
+      'UPDATE users SET username = ? WHERE id = ?',
+      [newUsername, userId]
+    );
+    
+    if (result.changes > 0) {
+      return { success: true, message: 'Username updated successfully' };
+    } else {
+      throw new Error('User not found or no changes made');
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
+// NEW: Function to update email
+export const updateEmail = async (userId, newEmail) => {
+  try {
+    // Check if email already exists
+    const existingUser = await db.getAllSync(
+      'SELECT * FROM users WHERE email = ? AND id != ?',
+      [newEmail, userId]
+    );
+
+    if (existingUser.length > 0) {
+      throw new Error('Email already exists');
+    }
+
+    const result = db.runSync(
+      'UPDATE users SET email = ? WHERE id = ?',
+      [newEmail, userId]
+    );
+    
+    if (result.changes > 0) {
+      return { success: true, message: 'Email updated successfully' };
+    } else {
+      throw new Error('User not found or no changes made');
+    }
+  } catch (error) {
+    throw error;
+  }
+};
+
+// NEW: Function to change password
+export const changePassword = async (userId, currentPassword, newPassword) => {
+  try {
+    // Verify current password first
+    const user = await db.getAllSync(
+      'SELECT * FROM users WHERE id = ? AND password = ?',
+      [userId, currentPassword]
+    );
+
+    if (user.length === 0) {
+      throw new Error('Current password is incorrect');
+    }
+
+    const result = db.runSync(
+      'UPDATE users SET password = ? WHERE id = ?',
+      [newPassword, userId]
+    );
+    
+    if (result.changes > 0) {
+      return { success: true, message: 'Password changed successfully' };
+    } else {
+      throw new Error('User not found or no changes made');
+    }
   } catch (error) {
     throw error;
   }

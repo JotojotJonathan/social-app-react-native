@@ -10,10 +10,15 @@ import {
   ScrollView,
   StatusBar,
   KeyboardAvoidingView,
-  Platform
+  Platform,
+  Image
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
+import { registerUser } from '../utils/db';
+
+// ADD YOUR PICTURE HERE
+const YourProfilePic = require('../assets/Pic.jpeg');
 
 export default function RegisterScreen({ navigation }) {
   const [formData, setFormData] = useState({
@@ -46,7 +51,6 @@ export default function RegisterScreen({ navigation }) {
     setIsLoading(true);
     
     try {
-      const { registerUser } = await import('../utils/db');
       await registerUser(email, username, password);
       
       Alert.alert('Success!', 'Account created successfully! Please login.', [
@@ -89,6 +93,16 @@ export default function RegisterScreen({ navigation }) {
             >
               <Ionicons name="chevron-back" size={24} color="#fff" />
             </TouchableOpacity>
+            
+            {/* YOUR PICTURE */}
+            <View style={styles.profileImageContainer}>
+              <Image 
+                source={YourProfilePic} 
+                style={styles.profileImage}
+                defaultSource={require('../assets/Pic.jpeg')}
+              />
+            </View>
+            
             <Text style={styles.headerTitle}>Create Account</Text>
             <Text style={styles.headerSubtitle}>Join our community today</Text>
           </View>
@@ -149,8 +163,7 @@ export default function RegisterScreen({ navigation }) {
                   placeholderTextColor="#999"
                   value={formData.password}
                   onChangeText={(value) => updateFormData('password', value)}
- 
-secureTextEntry
+                  secureTextEntry
                   returnKeyType="next"
                 />
               </View>
@@ -188,6 +201,11 @@ secureTextEntry
                 </LinearGradient>
               </TouchableOpacity>
 
+              {/* Terms Text */}
+              <Text style={styles.termsText}>
+                By creating an account, you agree to our Terms of Service and Privacy Policy
+              </Text>
+
               {/* Login Link */}
               <View style={styles.loginContainer}>
                 <Text style={styles.loginText}>Already have an account? </Text>
@@ -203,9 +221,6 @@ secureTextEntry
   );
 }
 
-
-
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
@@ -217,28 +232,52 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   header: {
-    paddingTop: Platform.OS === 'ios' ? 60 : 40,
+    paddingTop: Platform.OS === 'ios' ? 40 : 20,
     paddingHorizontal: 25,
-    paddingBottom: 30,
+    paddingBottom: 20,
+    alignItems: 'center',
   },
   backButton: {
+    position: 'absolute',
+    top: Platform.OS === 'ios' ? 40 : 20,
+    left: 25,
     width: 40,
     height: 40,
     borderRadius: 20,
     backgroundColor: 'rgba(255,255,255,0.2)',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 20,
+    zIndex: 1,
+  },
+  profileImageContainer: {
+    alignItems: 'center',
+    marginBottom: 15,
+    marginTop: 20,
+  },
+  profileImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 3,
+    borderColor: '#fff',
+    marginBottom: 10,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.3,
+    shadowRadius: 8,
+    elevation: 5,
   },
   headerTitle: {
     fontSize: 32,
     fontWeight: 'bold',
     color: '#fff',
     marginBottom: 8,
+    textAlign: 'center',
   },
   headerSubtitle: {
     fontSize: 16,
-    color: 'rgba(255,255,255,0.😎',
+    color: 'rgba(255,255,255,0.8)',
+    textAlign: 'center',
   },
   formContainer: {
     flex: 1,
@@ -280,6 +319,11 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     marginTop: 10,
     marginBottom: 20,
+    shadowColor: '#667eea',
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.3,
+    shadowRadius: 20,
+    elevation: 10,
   },
   registerButtonDisabled: {
     opacity: 0.7,

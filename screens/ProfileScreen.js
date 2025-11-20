@@ -1,4 +1,4 @@
-// screens/ProfileScreen.js
+// screens/ProfileScreen.js - FIXED NO DEFAULT AVATAR IMAGE
 import React, { useState, useEffect } from 'react';
 import {
   View,
@@ -8,32 +8,27 @@ import {
   Alert,
   Image,
   ScrollView,
-  StatusBar
+  StatusBar,
+  KeyboardAvoidingView,
+  Platform
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 
-const defaultAvatar = require('../assets/Pic.jpeg');
-
-export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
+export default function ProfileScreen({ currentUser, setIsLoggedIn, navigation }) {
   const [profilePic, setProfilePic] = useState(null);
-  const [activeTab, setActiveTab] = useState('posts');
   const [hasProfilePic, setHasProfilePic] = useState(false);
-
-  const stats = {
-    posts: currentUser?.id === 1 ? 125 : 0, // Only demo users have posts
-    followers: currentUser?.id === 1 ? '1.2K' : '0',
-    following: currentUser?.id === 1 ? 456 : '0'
-  };
 
   // Load user profile picture when component mounts
   useEffect(() => {
     if (currentUser?.avatar) {
+      // User has a profile picture
       setProfilePic({ uri: currentUser.avatar });
       setHasProfilePic(true);
     } else {
-      setProfilePic(defaultAvatar);
+      // New user - no profile picture
+      setProfilePic(null);
       setHasProfilePic(false);
     }
   }, [currentUser]);
@@ -86,17 +81,17 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
 
   const updateProfilePicture = async (imageUri) => {
     try {
-      const { updateUserProfile } = await import('../utils/db');
-      await updateUserProfile(currentUser.id, imageUri);
+      const dbUtils = await import('../utils/db');
+      await dbUtils.updateUserProfile(currentUser.id, imageUri);
       
       // Update local state
       setProfilePic({ uri: imageUri });
       setHasProfilePic(true);
       
-      // Update currentUser in parent component (you might need to pass a callback)
       Alert.alert('Success', 'Profile picture updated!');
     } catch (error) {
-      Alert.alert('Error', 'Failed to update profile picture');
+      console.log('Update profile error:', error);
+      Alert.alert('Error', error.message || 'Failed to update profile picture');
     }
   };
 
@@ -115,35 +110,50 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
     );
   };
 
-  // Recent activity only for demo users
-  const recentActivity = currentUser?.id === 1 ? [
+  // FIXED: Info button handler
+  const handleInfoPress = () => {
+    navigation.navigate('Info', { currentUser });
+  };
+
+  // Recent activity
+  const recentActivity = [
     { type: 'like', text: 'Liked Smith\'s post', time: '2 hours ago', icon: 'heart', color: '#FF6B6B' },
     { type: 'comment', text: 'Commented on Ryan\'s photo', time: '5 hours ago', icon: 'chatbubble', color: '#667eea' },
     { type: 'follow', text: 'Started following Jonathan', time: '1 day ago', icon: 'person-add', color: '#4CAF50' },
-  ] : [
-    { type: 'welcome', text: 'Welcome to SocialApp!', time: 'Just now', icon: 'rocket', color: '#667eea' },
-    { type: 'profile', text: 'Complete your profile', time: 'Just now', icon: 'person', color: '#4CAF50' },
   ];
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView 
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <StatusBar barStyle="light-content" />
       
       {/* Header Background */}
-      <LinearGradient colors={['#667eea', '#764ba2']} style={styles.headerBackground}>
+      <LinearGradient 
+        colors={['#667eea', '#764ba2']} 
+        style={styles.headerBackground}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+      >
         <View style={styles.headerContent}>
           <View style={styles.profileHeader}>
             <View style={styles.avatarContainer}>
-              <Image 
-                source={profilePic} 
-                style={styles.avatar} 
-                defaultSource={defaultAvatar}
-              />
+              {hasProfilePic ? (
+                <Image 
+                  source={profilePic} 
+                  style={styles.avatar} 
+                />
+              ) : (
+                <View style={styles.defaultAvatar}>
+                  <Ionicons name="person-circle-outline" size={100} color="rgba(255,255,255,0.7)" />
+                </View>
+              )}
               <TouchableOpacity style={styles.cameraButton} onPress={takeSelfie}>
                 <Ionicons name="camera" size={16} color="#fff" />
               </TouchableOpacity>
               
-              {/* Add Profile Badge for new users */}
+              {/* Show "Add Photo" badge for new users */}
               {!hasProfilePic && (
                 <View style={styles.addPhotoBadge}>
                   <Text style={styles.addPhotoText}>Add Photo</Text>
@@ -153,21 +163,21 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
             
             <Text style={styles.username}>{currentUser?.username || 'User'}</Text>
             <Text style={styles.userBio}>
-              {hasProfilePic ? 'SocialApp User • Connect with friends' : 'New User • Add your profile picture'}
+              {hasProfilePic ? 'SocialApp User • Connect with friends worldwide' : 'Click "Add Photo" to set your profile picture'}
             </Text>
             
             {/* Stats */}
             <View style={styles.statsContainer}>
               <View style={styles.statItem}>
-                <Text style={styles.statNumber}>{stats.posts}</Text>
+                <Text style={styles.statNumber}>0</Text>
                 <Text style={styles.statLabel}>Posts</Text>
               </View>
               <View style={styles.statItem}>
-                <Text style={styles.statNumber}>{stats.followers}</Text>
+                <Text style={styles.statNumber}>0</Text>
                 <Text style={styles.statLabel}>Followers</Text>
               </View>
               <View style={styles.statItem}>
-                <Text style={styles.statNumber}>{stats.following}</Text>
+                <Text style={styles.statNumber}>0</Text>
                 <Text style={styles.statLabel}>Following</Text>
               </View>
             </View>
@@ -175,29 +185,19 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
         </View>
       </LinearGradient>
 
-      <ScrollView style={styles.content}>
-        {/* Profile Completion Section for New Users */}
-        {!hasProfilePic && (
-          <View style={styles.completionCard}>
-            <View style={styles.completionHeader}>
-              <Ionicons name="person-circle-outline" size={24} color="#667eea" />
-              <Text style={styles.completionTitle}>Complete Your Profile</Text>
-            </View>
-            <Text style={styles.completionText}>
-              Add a profile picture to personalize your account and help friends recognize you.
-            </Text>
-            <TouchableOpacity style={styles.completionButton} onPress={pickFromGallery}>
-              <Text style={styles.completionButtonText}>Add Profile Picture</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        {/* Action Buttons */}
+      <ScrollView 
+        style={styles.content}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* Profile Actions */}
         <View style={styles.actionsContainer}>
           <TouchableOpacity style={styles.actionButton} onPress={pickFromGallery}>
             <LinearGradient
               colors={['#667eea', '#764ba2']}
               style={styles.actionButtonGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
             >
               <Ionicons name="image-outline" size={20} color="#fff" />
               <Text style={styles.actionButtonText}>
@@ -210,15 +210,80 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
             <LinearGradient
               colors={['#4CAF50', '#45a049']}
               style={styles.actionButtonGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
             >
               <Ionicons name="camera-outline" size={20} color="#fff" />
               <Text style={styles.actionButtonText}>Take Selfie</Text>
             </LinearGradient>
           </TouchableOpacity>
+
+          {/* FIXED: Info button with correct navigation */}
+          <TouchableOpacity 
+            style={styles.infoButton}
+            onPress={handleInfoPress}
+          >
+            <LinearGradient
+              colors={['#FF6B6B', '#FF8E53']}
+              style={styles.infoButtonGradient}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 0 }}
+            >
+              <Ionicons name="information-circle-outline" size={20} color="#fff" />
+              <Text style={styles.infoButtonText}>Info</Text>
+            </LinearGradient>
+          </TouchableOpacity>
         </View>
 
+        {/* Profile Picture Status */}
+        {!hasProfilePic && (
+          <LinearGradient
+            colors={['#FFF3CD', '#FFEAA7']}
+            style={styles.reminderCard}
+          >
+            <Ionicons name="camera-outline" size={24} color="#856404" />
+            <View style={styles.reminderTextContainer}>
+              <Text style={styles.reminderTitle}>Complete Your Profile</Text>
+              <Text style={styles.reminderMessage}>
+                Add a profile picture to personalize your account
+              </Text>
+            </View>
+          </LinearGradient>
+        )}
+
+        {/* About Section */}
+        <LinearGradient
+          colors={['#ffffff', '#f8f9fe']}
+          style={styles.section}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+        >
+          <Text style={styles.sectionTitle}>About</Text>
+          <View style={styles.aboutItem}>
+            <Ionicons name="mail-outline" size={18} color="#667eea" />
+            <Text style={styles.aboutText}>{currentUser?.email || 'No email provided'}</Text>
+          </View>
+          <View style={styles.aboutItem}>
+            <Ionicons name="person-outline" size={18} color="#667eea" />
+            <Text style={styles.aboutText}>@{currentUser?.username || 'username'}</Text>
+          </View>
+          <View style={styles.aboutItem}>
+            <Ionicons name="calendar-outline" size={18} color="#667eea" />
+            <Text style={styles.aboutText}>Joined recently</Text>
+          </View>
+          <View style={styles.aboutItem}>
+            <Ionicons name="location-outline" size={18} color="#667eea" />
+            <Text style={styles.aboutText}>Cebu, Philippines</Text>
+          </View>
+        </LinearGradient>
+
         {/* Recent Activity */}
-        <View style={styles.section}>
+        <LinearGradient
+          colors={['#ffffff', '#f8f9fe']}
+          style={styles.section}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+        >
           <Text style={styles.sectionTitle}>Recent Activity</Text>
           {recentActivity.map((activity, index) => (
             <View key={index} style={styles.activityItem}>
@@ -231,7 +296,7 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
               </View>
             </View>
           ))}
-        </View>
+        </LinearGradient>
 
         {/* Logout Button */}
         <TouchableOpacity style={styles.logoutButton} onPress={handleLogout}>
@@ -239,17 +304,19 @@ export default function ProfileScreen({ currentUser, setIsLoggedIn }) {
           <Text style={styles.logoutText}>Logout</Text>
         </TouchableOpacity>
       </ScrollView>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#f0f2f5',
   },
   headerBackground: {
     paddingTop: 50,
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
   },
   headerContent: {
     paddingHorizontal: 20,
@@ -263,20 +330,30 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   avatar: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
+    width: 120,
+    height: 120,
+    borderRadius: 60,
     borderWidth: 4,
     borderColor: 'rgba(255,255,255,0.3)',
+  },
+  defaultAvatar: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 4,
+    borderColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   cameraButton: {
     position: 'absolute',
     bottom: 5,
     right: 5,
     backgroundColor: '#667eea',
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 36,
+    height: 36,
+    borderRadius: 18,
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 2,
@@ -284,12 +361,12 @@ const styles = StyleSheet.create({
   },
   addPhotoBadge: {
     position: 'absolute',
-    top: -10,
-    alignSelf: 'center',
+    top: -5,
+    right: -5,
     backgroundColor: '#FF6B6B',
-    paddingHorizontal: 12,
+    paddingHorizontal: 8,
     paddingVertical: 4,
-    borderRadius: 12,
+    borderRadius: 10,
   },
   addPhotoText: {
     color: '#fff',
@@ -297,13 +374,13 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
   },
   username: {
-    fontSize: 24,
+    fontSize: 28,
     fontWeight: 'bold',
     color: '#fff',
     marginBottom: 5,
   },
   userBio: {
-    fontSize: 14,
+    fontSize: 16,
     color: 'rgba(255,255,255,0.8)',
     textAlign: 'center',
     marginBottom: 20,
@@ -317,60 +394,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statNumber: {
-    fontSize: 20,
+    fontSize: 24,
     fontWeight: 'bold',
     color: '#fff',
     marginBottom: 4,
   },
   statLabel: {
-    fontSize: 12,
+    fontSize: 14,
     color: 'rgba(255,255,255,0.8)',
   },
   content: {
     flex: 1,
     marginTop: -20,
-  },
-  completionCard: {
-    backgroundColor: '#fff',
-    marginHorizontal: 20,
-    marginBottom: 20,
-    borderRadius: 20,
-    padding: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
-    borderLeftWidth: 4,
-    borderLeftColor: '#667eea',
-  },
-  completionHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 10,
-  },
-  completionTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginLeft: 10,
-  },
-  completionText: {
-    fontSize: 14,
-    color: '#666',
-    lineHeight: 20,
-    marginBottom: 15,
-  },
-  completionButton: {
-    backgroundColor: '#667eea',
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  completionButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: 'bold',
   },
   actionsContainer: {
     flexDirection: 'row',
@@ -395,23 +430,77 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     marginLeft: 8,
   },
+  infoButton: {
+    borderRadius: 15,
+    overflow: 'hidden',
+  },
+  infoButtonGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 15,
+  },
+  infoButtonText: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginLeft: 8,
+  },
+  reminderCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginHorizontal: 20,
+    marginBottom: 20,
+    borderRadius: 15,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: '#FFEAA7',
+  },
+  reminderTextContainer: {
+    marginLeft: 12,
+    flex: 1,
+  },
+  reminderTitle: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#856404',
+    marginBottom: 4,
+  },
+  reminderMessage: {
+    fontSize: 14,
+    color: '#856404',
+  },
   section: {
-    backgroundColor: '#fff',
     marginHorizontal: 20,
     marginBottom: 20,
     borderRadius: 20,
     padding: 20,
     shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.1,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowRadius: 12,
+    elevation: 5,
+    borderWidth: 1,
+    borderColor: '#f0f0f0',
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: 'bold',
     color: '#333',
     marginBottom: 15,
+  },
+  aboutItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: '#f5f5f5',
+  },
+  aboutText: {
+    fontSize: 14,
+    color: '#333',
+    marginLeft: 12,
   },
   activityItem: {
     flexDirection: 'row',

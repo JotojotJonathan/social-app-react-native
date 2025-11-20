@@ -1,5 +1,4 @@
-// folder - components
-//ChatList.js
+// components/ChatList.js
 import React from "react";
 import { View, Text, TouchableOpacity, Image, StyleSheet } from "react-native";
 
@@ -45,14 +44,18 @@ export default function ChatList({ users, onSelect }) {
 const styles = StyleSheet.create({
   container: {
     padding: 16,
+    backgroundColor: '#0f0f23',
+    flex: 1,
   },
   chatItem: {
     flexDirection: "row",
     alignItems: "center",
     marginBottom: 16,
-    backgroundColor: "#f5f5f5",
+    backgroundColor: "#1a1a2e",
     padding: 12,
     borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#2d2d4d',
   },
   avatar: {
     width: 60,
@@ -71,7 +74,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 18,
     fontWeight: "600",
-    color: "#333",
+    color: "#fff",
   },
   status: {
     fontSize: 12,
@@ -79,6 +82,6 @@ const styles = StyleSheet.create({
   },
   lastMessage: {
     fontSize: 14,
-    color: "#555",
+    color: "#aaa",
   },
 });

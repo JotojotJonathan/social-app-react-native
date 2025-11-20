@@ -1,4 +1,3 @@
-// components/PostList.js
 import React, { useState, useEffect, useCallback } from "react";
 import {
   View,
@@ -114,9 +113,11 @@ export default function PostList({ posts }) {
               </TouchableOpacity>
             </View>
 
-            {/* 🧠 Content */}
+            {/* 🧠 Content - FIXED TEXT WRAPPING */}
             {item.content ? (
-              <Text style={styles.content}>{item.content}</Text>
+              <Text style={styles.content} numberOfLines={5}>
+                {item.content}
+              </Text>
             ) : null}
 
             {/* 🖼️ Image */}
@@ -225,7 +226,6 @@ const styles = StyleSheet.create({
   },
   listContent: {
     paddingVertical: 10,
-    paddingHorizontal: 5,
     paddingBottom: 20,
   },
   postWrapper: { 
@@ -234,10 +234,8 @@ const styles = StyleSheet.create({
   },
   postCard: {
     backgroundColor: "#fff",
-    marginVertical: 4,
     borderRadius: 16,
     padding: 16,
-    alignSelf: "stretch",
     shadowColor: "#000",
     shadowOpacity: 0.08,
     shadowOffset: { width: 0, height: 4 },
@@ -245,6 +243,8 @@ const styles = StyleSheet.create({
     elevation: 3,
     borderWidth: 1,
     borderColor: '#f0f0f0',
+    width: '100%', // FIXED: Ensure full width containment
+    alignSelf: 'center', // FIXED: Center the card
   },
   header: {
     flexDirection: "row",
@@ -278,6 +278,7 @@ const styles = StyleSheet.create({
     fontSize: 15, 
     color: "#333",
     lineHeight: 20,
+    flexWrap: 'wrap', // FIXED: Text wrapping
   },
   postImage: {
     width: "100%",

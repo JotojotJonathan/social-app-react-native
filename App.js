@@ -1,11 +1,12 @@
-// App.js
+// App.js - UPDATE THE INFO SCREEN
 import React, { useState, useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import TabNavigator from './navigation/TabNavigator';
 import LoginScreen from './screens/LoginScreen';
 import RegisterScreen from './screens/RegisterScreen';
-import { initDatabase } from './utils/db';
+import InfoScreen from './screens/InfoScreen';
+import * as dbUtils from './utils/db';
 
 const Stack = createStackNavigator();
 
@@ -17,7 +18,7 @@ export default function App() {
   useEffect(() => {
     const initializeDB = async () => {
       try {
-        await initDatabase();
+        await dbUtils.initDatabase();
         setDbInitialized(true);
       } catch (error) {
         console.log('Database initialization failed:', error);
@@ -52,15 +53,26 @@ export default function App() {
             />
           </>
         ) : (
-          <Stack.Screen name="Main" options={{ headerShown: false }}>
-            {props => (
-              <TabNavigator 
-                {...props} 
-                currentUser={currentUser} 
-                setIsLoggedIn={setIsLoggedIn} 
-              />
-            )}
-          </Stack.Screen>
+          <>
+            <Stack.Screen name="Main" options={{ headerShown: false }}>
+              {props => (
+                <TabNavigator 
+                  {...props} 
+                  currentUser={currentUser} 
+                  setIsLoggedIn={setIsLoggedIn} 
+                />
+              )}
+            </Stack.Screen>
+            {/* UPDATE INFO SCREEN TO PASS CURRENT USER */}
+            <Stack.Screen name="Info" options={{ headerShown: false }}>
+              {props => (
+                <InfoScreen 
+                  {...props} 
+                  currentUser={currentUser} 
+                />
+              )}
+            </Stack.Screen>
+          </>
         )}
       </Stack.Navigator>
     </NavigationContainer>

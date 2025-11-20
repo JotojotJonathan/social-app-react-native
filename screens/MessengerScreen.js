@@ -1,4 +1,4 @@
-// screens/MessengerScreen.js
+// screens/MessengerScreen.js - IMPROVED COLORS
 import React, { useState, useEffect } from "react";
 import {
   View,
@@ -9,14 +9,15 @@ import {
   Image,
   StyleSheet,
   StatusBar,
-  ActivityIndicator
+  ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform
 } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
 import ChatScreen from "../components/ChatScreen";
 import { getAllUsers, getConversations } from "../utils/db";
 
-// Default avatar
 const defaultAvatar = require("../assets/Pic.jpeg");
 
 export default function MessengerScreen({ currentUser }) {
@@ -36,7 +37,6 @@ export default function MessengerScreen({ currentUser }) {
       setLoading(true);
       const dbUsers = await getAllUsers();
       
-      // Filter out the current user and format users
       const otherUsers = dbUsers
         .filter(user => user.id !== currentUser?.id)
         .map(user => ({
@@ -45,18 +45,16 @@ export default function MessengerScreen({ currentUser }) {
           username: user.username,
           email: user.email,
           avatar: user.avatar ? { uri: user.avatar } : defaultAvatar,
-          status: 'Online', // You can make this dynamic later
+          status: 'Online',
           lastMessage: 'Start a conversation',
           lastTime: '',
           unreadCount: 0,
           isOnline: true
         }));
 
-      // Load conversation data
       try {
         const conversations = await getConversations(currentUser.id);
         
-        // Update users with conversation data
         const usersWithConversations = otherUsers.map(user => {
           const conversation = conversations.find(conv => conv.user_id === user.id);
           if (conversation) {
@@ -64,7 +62,7 @@ export default function MessengerScreen({ currentUser }) {
               ...user,
               lastMessage: conversation.last_message || 'Start a conversation',
               lastTime: formatTime(conversation.timestamp),
-              unreadCount: 0 // You can implement unread count later
+              unreadCount: 0
             };
           }
           return user;
@@ -77,7 +75,6 @@ export default function MessengerScreen({ currentUser }) {
       }
     } catch (error) {
       console.log('Error loading users:', error);
-      Alert.alert('Error', 'Failed to load users');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -154,30 +151,46 @@ export default function MessengerScreen({ currentUser }) {
 
   if (loading) {
     return (
-      <View style={styles.loadingContainer}>
+      <KeyboardAvoidingView 
+        style={styles.loadingContainer}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+      >
         <StatusBar barStyle="light-content" />
-        <LinearGradient colors={['#667eea', '#764ba2']} style={styles.loadingHeader}>
+        <LinearGradient 
+          colors={['#667eea', '#764ba2']} 
+          style={styles.loadingHeader}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+        >
           <Text style={styles.loadingTitle}>Messages</Text>
         </LinearGradient>
         <View style={styles.loadingContent}>
           <ActivityIndicator size="large" color="#667eea" />
           <Text style={styles.loadingText}>Loading conversations...</Text>
         </View>
-      </View>
+      </KeyboardAvoidingView>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <KeyboardAvoidingView 
+      style={styles.container}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
       <StatusBar barStyle="light-content" />
       
-      {/* Header */}
-      <LinearGradient colors={['#667eea', '#764ba2']} style={styles.header}>
+      {/* Header with NEW GRADIENT */}
+      <LinearGradient 
+        colors={['#4F46E5', '#7C3AED']} 
+        style={styles.header}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+      >
         <View style={styles.headerContent}>
           <View>
             <Text style={styles.headerTitle}>Messages</Text>
             <Text style={styles.headerSubtitle}>
-              {users.length} {users.length === 1 ? 'contact' : 'contacts'}
+              {users.length} {users.length === 1 ? 'conversation' : 'conversations'}
             </Text>
           </View>
           <TouchableOpacity style={styles.newMessageButton} onPress={onRefresh}>
@@ -188,10 +201,10 @@ export default function MessengerScreen({ currentUser }) {
 
       {/* Search Bar */}
       <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color="#666" style={styles.searchIcon} />
+        <Ionicons name="search" size={20} color="#4F46E5" style={styles.searchIcon} />
         <TextInput
           style={styles.searchInput}
-          placeholder="Search messages..."
+          placeholder="Search conversations..."
           placeholderTextColor="#999"
           value={search}
           onChangeText={setSearch}
@@ -203,7 +216,7 @@ export default function MessengerScreen({ currentUser }) {
         )}
       </View>
 
-      {/* Tabs */}
+      {/* Tabs - NEW COLORS */}
       <View style={styles.tabsContainer}>
         <TouchableOpacity 
           style={[styles.tab, activeTab === "all" && styles.activeTab]}
@@ -235,30 +248,32 @@ export default function MessengerScreen({ currentUser }) {
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Ionicons name="chatbubble-ellipses-outline" size={64} color="#ccc" />
-            <Text style={styles.emptyTitle}>No users found</Text>
+            <Text style={styles.emptyTitle}>No conversations found</Text>
             <Text style={styles.emptyText}>
-              {search ? 'Try a different search' : 'Register more accounts to start chatting'}
+              {search ? 'Try a different search' : 'Start a conversation with someone!'}
             </Text>
           </View>
         }
       />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#f8fafc',
   },
   loadingContainer: {
     flex: 1,
-    backgroundColor: '#f8f9fa',
+    backgroundColor: '#f8fafc',
   },
   loadingHeader: {
     paddingTop: 50,
     paddingBottom: 20,
     paddingHorizontal: 20,
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
   },
   loadingTitle: {
     fontSize: 28,
@@ -280,6 +295,8 @@ const styles = StyleSheet.create({
     paddingTop: 50,
     paddingBottom: 20,
     paddingHorizontal: 20,
+    borderBottomLeftRadius: 25,
+    borderBottomRightRadius: 25,
   },
   headerContent: {
     flexDirection: 'row',
@@ -309,7 +326,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#fff',
     marginHorizontal: 20,
-    marginTop: -15,
+    marginTop: 20,
     borderRadius: 15,
     paddingHorizontal: 15,
     shadowColor: '#000',
@@ -317,6 +334,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
+    borderWidth: 1,
+    borderColor: '#e2e8f0',
   },
   searchIcon: {
     marginRight: 10,
@@ -325,31 +344,39 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 15,
     fontSize: 16,
-    color: '#333',
+    color: '#334155',
   },
   tabsContainer: {
     flexDirection: 'row',
     paddingHorizontal: 20,
     marginTop: 20,
     marginBottom: 10,
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    marginHorizontal: 20,
+    paddingVertical: 5,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 8,
+    elevation: 3,
   },
   tab: {
     flex: 1,
     paddingVertical: 12,
     alignItems: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+    borderRadius: 10,
   },
   activeTab: {
-    borderBottomColor: '#667eea',
+    backgroundColor: '#4F46E5',
   },
   tabText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#666',
+    color: '#64748b',
   },
   activeTabText: {
-    color: '#667eea',
+    color: '#fff',
   },
   conversationsList: {
     padding: 20,
@@ -367,6 +394,8 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 8,
     elevation: 3,
+    borderWidth: 1,
+    borderColor: '#f1f5f9',
   },
   avatarContainer: {
     position: 'relative',
@@ -384,7 +413,7 @@ const styles = StyleSheet.create({
     width: 14,
     height: 14,
     borderRadius: 7,
-    backgroundColor: '#4CAF50',
+    backgroundColor: '#10B981',
     borderWidth: 2,
     borderColor: '#fff',
   },
@@ -400,19 +429,18 @@ const styles = StyleSheet.create({
   conversationName: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#333',
+    color: '#1e293b',
   },
   conversationTime: {
     fontSize: 12,
-    color: '#666',
+    color: '#64748b',
   },
   lastMessage: {
     fontSize: 14,
-    color: '#666',
-    opacity: 0.8,
+    color: '#64748b',
   },
   unreadBadge: {
-    backgroundColor: '#667eea',
+    backgroundColor: '#4F46E5',
     borderRadius: 12,
     paddingHorizontal: 8,
     paddingVertical: 4,
@@ -432,13 +460,13 @@ const styles = StyleSheet.create({
   emptyTitle: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: '#666',
+    color: '#64748b',
     marginTop: 16,
     marginBottom: 8,
   },
   emptyText: {
     fontSize: 14,
-    color: '#999',
+    color: '#94a3b8',
     textAlign: 'center',
   },
 });
